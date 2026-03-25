@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Caremark Liverpool — Home Care with Heart</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #faf7f2;
+    --warm-white: #fff9f4;
+    --deep-navy: #0d1b2a;
+    --soft-navy: #1a2f45;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --sage: #7a9e87;
+    --sage-light: #b3cebb;
+    --blush: #e8c4b8;
+    --text-dark: #1a1a2e;
+    --text-mid: #4a5568;
+    --text-light: #8a95a3;
+    --accent-coral: #d4736a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS HERO ── */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+      rgba(13,27,42,0.72) 0%,
+      rgba(13,27,42,0.35) 50%,
+      rgba(201,168,76,0.12) 100%);
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+    max-width: 900px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid rgba(201,168,76,0.5);
+    color: var(--gold-light);
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    backdrop-filter: blur(8px);
+    animation: fadeUp 1s ease 0.2s both;
+  }
+
+  .hero-badge::before {
+    content: '★';
+    color: var(--gold);
+    font-size: 16px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.05;
+    margin-bottom: 12px;
+    animation: fadeUp 1s ease 0.4s both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+    color: rgba(255,255,255,0.75);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 48px;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1s ease 0.8s both;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--deep-navy);
+    padding: 16px 40px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
+    border: 2px solid var(--gold);
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.4);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: #fff;
+    padding: 16px 40px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 15px;
+    text-decoration: none;
+    border: 2px solid rgba(255,255,255,0.4);
+    transition: all 0.3s ease;
+  }
+  .btn-ghost:hover {
+    border-color: #fff;
+    background: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: fadeUp 1s ease 1.2s both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(13,27,42,0.95);
+    backdrop-filter: blur(12px);
+    padding: 14px 48px;
+    box-shadow: 0 2px 30px rgba(0,0,0,0.2);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .nav-logo-mark {
+    width: 40px;
+    height: 40px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--deep-navy);
+  }
+
+  .nav-logo-text {
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .nav-logo-text span {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+
+  .nav-cta {
+    background: var(--gold);
+    color: var(--deep-navy) !important;
+    padding: 10px 24px;
+    border-radius: 4px;
+    font-weight: 600 !important;
+    transition: all 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; }
+
+  /* ── JOURNEY PATH ── */
+  .journey-section {
+    padding: 120px 0;
+    background: var(--deep-navy);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .journey-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(201,168,76,0.07) 0%, transparent 70%);
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+    position: relative;
+  }
+
+  .section-tag {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+
+  .section-title.light { color: #fff; }
+  .section-title.dark { color: var(--text-dark); }
+
+  .section-desc {
+    font-size: 17px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.6);
+    max-width: 580px;
+    margin-bottom: 72px;
+  }
+
+  /* Journey Steps */
+  .journey-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .journey-steps::before {
+    content: '';
+    position: absolute;
+    left: 32px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      var(--gold) 10%,
+      rgba(201,168,76,0.3) 50%,
+      var(--gold) 90%,
+      transparent 100%);
+  }
+
+  .journey-step {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 32px;
+    align-items: flex-start;
+    padding: 48px 0;
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: all 0.7s ease;
+  }
+
+  .journey-step.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .step-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: var(--deep-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .step-content {
+    padding-top: 12px;
+  }
+
+  .step-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.6);
+    max-width: 600px;
+  }
+
+  /* ── SERVICES GRID ── */
+  .services-section {
+    padding: 120px 0;
+    background: var(--warm-white);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2px;
+    background: #e8e0d5;
+    border: 2px solid #e8e0d5;
+  }
+
+  .service-card {
+    background: #fff;
+    padding: 48px 40px;
+    transition: all 0.4s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: left;
+  }
+
+  .service-card:hover::after { transform: scaleX(1); }
+  .service-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,0.08); }
+
+  .service-icon-large {
+    font-size: 44px;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--deep-navy);
+    margin-bottom: 16px;
+  }
+
+  .service-card p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-mid);
+  }
+
+  .service-highlight {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── STATS ── */
+  .stats-section {
+    padding: 80px 0;
+    background: var(--gold);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 40px 24px;
+    border-right: 1px solid rgba(13,27,42,0.15);
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--deep-navy);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(13,27,42,0.7);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── TRUST SECTION ── */
+  .trust-section {
+    padding: 120px 0;
+    background: var(--cream);
+  }
+
+  .trust-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .trust-visual {
+    position: relative;
+  }
+
+  .trust-card-main {
+    background: var(--deep-navy);
+    border-radius: 4px;
+    padding: 48px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .trust-card-main::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(201,168,76,0.2) 0%, transparent 70%);
+  }
+
+  .cqc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--gold);
+    padding: 12px 20px;
+    border-radius: 4px;
+    margin-bottom: 28px;
+  }
+
+  .cqc-badge-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+  }
+
+  .trust-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .trust-author {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .trust-author strong {
+    color: var(--gold-light);
+    font-weight: 600;
+  }
+
+  .trust-float-card {
+    position: absolute;
+    bottom: -24px;
+    right: -24px;
+    background: var(--gold);
+    padding: 24px 28px;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  .trust-float-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--deep-navy);
+    line-height: 1;
+  }
+
+  .trust-float-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(13,27,42,0.7);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .trust-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--deep-navy);
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+
+  .trust-text p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 20px;
+  }
+
+  .trust-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .trust-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--text-mid);
+  }
+
+  .trust-points li::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 12px;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── SERVICES LIST ── */
+  .care-section {
+    padding: 120px 0;
+    background: var(--soft-navy);
+  }
+
+  .care-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+
+  .care-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 36px 32px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+  }
+
+  .care-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-4px);
+  }
+
+  .care-card-icon {
+    font-size: 36px;
+    margin-bottom: 20px;
+  }
+
+  .care-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .care-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ── CONTACT ── */
+  .contact-section {
+    padding: 120px 0;
+    background: var(--cream);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .contact-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--deep-navy);
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+
+  .contact-info p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 40px;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .contact-item-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .contact-item-text strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .contact-item-text a,
+  .contact-item-text span {
+    font-size: 15px;
+    color: var(--text-mid);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-item-text a:hover { color: var(--gold); }
+
+  .contact-form {
+    background: var(--deep-navy);
+    padding: 48px;
+    border-radius: 4px;
+  }
+
+  .contact-form h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--gold);
+  }
+
+  .form-group select option { background: var(--deep-navy); }
+
+  .form-submit {
+    width: 100%;
+    background: var(--gold);
+    color: var(--deep-navy);
+    padding: 16px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+  }
+
+  .form-submit:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--deep-navy);
+    padding: 64px 0 32px;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .footer-brand p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.4);
+    margin-top: 16px;
+    max-width: 280px;
+  }
+
+  .footer-col h4 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col ul a {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-col ul a:hover { color: rgba(255,255,255,0.9); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+  }
+
+  .footer-bottom p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .footer-reg {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    text-align: right;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    nav.scrolled { padding: 12px 24px; }
+    .nav-links { display: none; }
+    .container { padding: 0 24px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .trust-grid, .contact-grid { grid-template-columns: 1fr; }
+    .care-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .journey-steps::before { display: none; }
+    .trust-float-card { position: static; margin-top: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">C</div>
+    <div class="nav-logo-text">
+      Caremark Liverpool
+      <span>Home Care Services</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#journey">Our Approach</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#trust">About Us</a></li>
+    <li><a href="#contact" class="nav-cta">Get Care Today</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO WITH THREE.JS ── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">5.0 Stars · Trusted Home Care in Liverpool</div>
+    <h1 class="hero-title">
+      Care That Comes<br/>
+      <em>Home to You</em>
+    </h1>
+    <p class="hero-subtitle">
+      Compassionate, professional home care across Liverpool.<br/>
+      Live independently, with dignity — in the place you love most.
+    </p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn-primary">Arrange a Care Assessment</a>
+      <a href="tel:+441513450520" class="btn-ghost">📞 0151 345 0520</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── STATS BAR ── -->
+<div class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">5.0★</div>
+        <div class="stat-label">Google Rating</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Care Availability</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">CQC</div>
+        <div class="stat-label">Regulated & Monitored</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Care-Led Matching</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── JOURNEY SECTION ── -->
+<section class="journey-section" id="journey">
+  <div class="container">
+    <p class="section-tag">Your Care Journey</p>
+    <h2 class="section-title light">From First Call<br/>to Lasting Care</h2>
+    <p class="section-desc">We make starting home care simple, kind, and completely tailored to you.</p>
+
+    <div class="journey-steps">
+      <div class="journey-step">
+        <div class="step-icon-wrap"><span class="step-icon">📞</span></div>
+        <div class="step-content">
+          <p class="step-number">Step 01 — Contact</p>
+          <h3 class="step-title">A Warm First Conversation</h3>
+          <p class="step-desc">Reach us by phone, email, or online. We listen first — no forms, no pressure. Our care coordinators are local Liverpudlians who understand your community and speak your language.</p>
+        </div>
+      </div>
+      <div class="journey-step">
+        <div class="step-icon-wrap"><span class="step-icon">🏠</span></div>
+        <div class="step-content">
+          <p class="step-number">Step 02 — Assessment</p>
+          <h3 class="step-title">We Come to You</h3>
+          <p class="step-desc">A care manager visits your home at a time that suits you. We assess needs, preferences, routines, and wishes — building a complete picture of who you are, not just what you need.</p>
+        </div>
+      </div>
+      <div class="journey-step">
+        <div class="step-icon-wrap"><span class="step-icon">🤝</span></div>
+        <div class="step-content">
+          <p class="step-number">Step 03 — Matching</p>
+          <h3 class="step-title">Your Perfect Carer</h3>
+          <p class="step-desc">We hand-pick carers based on personality, skills, and shared interests — not just availability. You meet them before care begins, and you always have the right to request a change.</p>
+        </div>
+      </div>
+      <div class="journey-step">
+        <div class="step-icon-wrap"><span class="step-icon">💛</span></div>
+        <div class="step-content">
+          <p class="step-number">Step 04 — Care Begins</p>
+          <h3 class="step-title">Life as It Should Be</h3>
+          <p class="step-desc">Your carer arrives on time, every time. Families receive regular updates. Care plans evolve with your needs. And we're always just a call away — day or night.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES GRID ── -->
+<section class="services-section" id="services">
+  <div class="container">
+    <p class="section-tag">What We Do</p>
+    <h2 class="section-title dark" style="margin-bottom:64px;">Services Designed<br/>Around Real Life</h2>
+    <div class="services-grid">
+      <div class="service-card">
+        <span class="service-icon-large">🌅</span>
+        <h3>Morning & Evening Routines</h3>
+        <p>Gentle support with waking, washing, dressing, and bedtime — preserving dignity and independence from the first moment of the day to the last.</p>
+        <span class="service-highlight">→ Daily Living Support</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon-large">💊</span>
+        <h3>Medication Management</h3>
+        <p>Trained carers ensure medications are taken correctly and on time, giving families peace of mind and clients the confidence to stay safely at home.</p>
+        <span class="service-highlight">→ Health & Wellbeing</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon-large">🍽️</span>
+        <h3>Meal Preparation</h3>
+        <p>Home-cooked meals that match dietary needs and personal tastes. From breakfast to supper, nutrition matters — and so does the pleasure of good food.</p>
+        <span class="service-highlight">→ Nutrition Care</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon-large">🚗</span>
+        <h3>Accompanied Outings</h3>
+        <p>Doctor appointments, shopping trips, social clubs, or simply a walk by the waterfront. Life continues — we make sure of it.</p>
+        <span class="service-highlight">→ Community Engagement</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon-large">🧠</span>
+        <h3>Dementia & Complex Care</h3>
+        <p>Specialist support for clients living with dementia, Parkinson's, or other complex conditions — with advanced training, patience, and deep compassion.</p>
+        <span class="service-highlight">→ Specialist Support</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon-large">🌙</span>
+        <h3>Live-In & Overnight Care</h3>
+        <p>When round-the-clock care is needed, our live-in carers become trusted household companions — reassuring, reliable, and always present.</p>
+        <span class="service-highlight">→ 24/7 Live-In Care</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TRUST SECTION ── -->
+<section class="trust-section" id="trust">
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-visual">
+        <div class="trust-card-main">
+          <div class="cqc-badge">
+            <span style="font-size:20px">🏅</span>
+            <span class="cqc-badge-text">CQC Regulated Provider</span>
+          </div>
+          <p class="trust-quote">"The carers feel like part of the family now. Mum looks forward to their visits — she's more herself again."</p>
+          <p class="trust-author">— <strong>Patricia L.</strong>, daughter of Caremark Liverpool client</p>
+        </div>
+        <div class="trust-float-card">
+          <div class="trust-float-number">5.0</div>
+          <div class="trust-float-label">Google Rating</div>
+        </div>
+      </div>
+      <div class="trust-text">
+        <p class="section-tag">Why Choose Caremark</p>
+        <h2>Rooted in Liverpool.<br/>Held to the Highest Standards.</h2>
+        <p>As a locally-operated Caremark franchise, we combine the support of a national care network with the warmth and knowledge of a Liverpool-based team. We know the city, the communities, the NHS pathways, and the people we serve.</p>
+        <p>Every carer is DBS checked, comprehensively trained, and matched thoughtfully to each client. We don't cut corners — because your family deserves nothing less.</p>
+        <ul class="trust-points">
+          <li>Fully regulated by the Care Quality Commission (CQC)</li>
+          <li>All carers are enhanced DBS checked and reference verified</li>
+          <li>Award-winning Caremark national training programme</li>
+          <li>Dedicated care coordinator — a consistent point of contact</li>
+          <li>Live digital care logs visible to authorised family members</li>
+          <li>Local management team based at Wavertree Boulevard, L7</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CARE TYPES ── -->
+<section class="care-section">
+  <div class="container">
+    <p class="section-tag" style="color:var(--gold-light)">Types of Care</p>
+    <h2 class="section-title light">Every Situation.<br/>Every Stage of Life.</h2>
+    <div class="care-grid">
+      <div class="care-card">
+        <div class="care-card-icon">👴</div>
+        <h3>Elderly Care</h3>
+        <p>Compassionate support for older adults to maintain independence, routine, and connection in their own homes.</p>
+      </div>
+      <div class="care-card">
+        <div class="care-card-icon">🧩</div>
+        <h3>Disability Support</h3>
+        <p>Tailored care for adults and young people living with physical or learning disabilities — enabling fuller lives.</p>
+      </div>
+      <div class="care-card">
+        <div class="care-card-icon">🏥</div>
+        <h3>Post-Hospital Recovery</h3>
+        <p>Reablement support following surgery or hospitalisation, helping clients regain confidence and capability.</p>
+      </div>
+      <div class="care-card">
+        <div class="care-card-icon">💗</div>
+        <h3>Palliative Care</h3>
+        <p>Sensitive, dignified care for those at the end of life — supporting both clients and families through this profound time.</p>
+      </div>
+      <div class="care-card">
+        <div class="care-card-icon">🌿</div>
+        <h3>Respite Care</h3>
+        <p>Planned or emergency cover for family caregivers who need time to rest, recharge, and look after themselves too.</p>
+      </div>
+      <div class="care-card">
+        <div class="care-card-icon">👶</div>
+        <h3>Young Adult Support</h3>
+        <p>Transition-to-independence support for young adults with complex needs, encouraging confidence and community involvement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section class="contact-section" id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p class="section-tag">Get in Touch</p>
+        <h2>Start the Conversation.<br/>We're Ready.</h2>
+        <p>Whether you're exploring options for a loved one or planning ahead, reach out today. Our team responds to all enquiries within 2 hours during business hours.</p>
+        <div class="contact-details">
+          <div class="contact-item">
+            <div class="contact-item-icon">📞</div>
+            <div class="contact-item-text">
+              <strong>Phone</strong>
+              <a href="tel:+441513450520">0151 345 0520</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">✉️</div>
+            <div class="contact-item-text">
+              <strong>Email</strong>
+              <a href="mailto:Liverpool@caremark.co.uk">Liverpool@caremark.co.uk</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">📍</div>
+            <div class="contact-item-text">
+              <strong>Address</strong>
+              <span>Unit 1A, Wavertree Boulevard South,<br/>Liverpool L7 9PF</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🕐</div>
+            <div class="contact-item-text">
+              <strong>Office Hours</strong>
+              <span>Mon–Fri, 9am–5pm<br/>Care line available 24/7</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form">
+        <h3>Request a Free Care Assessment</h3>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="Full name"/>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" placeholder="e.g. 07700 900 000"/>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.co.uk"/>
+        </div>
+        <div class="form-group">
+          <label>Type of Care Needed</label>
+          <select>
+            <option value="">— Please select —</option>
+            <option>Elderly / Personal Care</option>
+            <option>Dementia Care</option>
+            <option>Disability Support</option>
+            <option>Post-Hospital Recovery</option>
+            <option>Live-In Care</option>
+            <option>Respite Care</option>
+            <option>Palliative Care</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Additional Notes (optional)</label>
+          <textarea rows="3" placeholder="Tell us a little about the situation..."></textarea>
+        </div>
+        <button class="form-submit" onclick="handleSubmit(event)">Request Free Assessment →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="nav-logo-mark">C</div>
+          <div class="nav-logo-text" style="color:#fff">
+            Caremark Liverpool
+            <span>Home Care Services</span>
+          </div>
+        </div>
+        <p>Delivering person-centred home care across Liverpool and the surrounding areas. Part of the Caremark national network.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Personal Care</a></li>
+          <li><a href="#">Dementia Support</a></li>
+          <li><a href="#">Live-In Care</a></li>
+          <li><a href="#">Medication Support</a></li>
+          <li><a href="#">Companionship</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Information</h4>
+        <ul>
+          <li><a href="#">About Caremark</a></li>
+          <li><a href="#">CQC Inspection Report</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Funding & Fees</a></li>
+          <li><a href="#">FAQs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="tel:+441513450520">0151 345 0520</a></li>
+          <li><a href="mailto:Liverpool@caremark.co.uk">Liverpool@caremark.co.uk</a></li>
+          <li><a href="#">Unit 1A, Wavertree Blvd South</a></li>
+          <li><a href="#">Liverpool, L7 9PF</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Caremark (Liverpool). All rights reserved. Registered in England & Wales.</p>
+      <p class="footer-reg">CQC Regulated Provider · Part of Caremark Ltd</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── NAVIGATION SCROLL ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) navbar.classList.add('scrolled');
+  else navbar.classList.remove('scrolled');
+});
+
+/* ── THREE.JS HERO ── */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+  camera.position.z = 5;
+
+  // Resize handler
+  function resize() {
+    const w = canvas.parentElement.clientWidth;
+    const h = canvas.parentElement.clientHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Particle system — soft floating orbs suggesting care and warmth
+  const count = 220;
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+
+  const palette = [
+    [0.988, 0.851, 0.471],  // gold
+    [0.702, 0.773, 0.537],  // sage
+    [1.0,   0.9,   0.85 ],  // warm white
+    [0.478, 0.624, 0.682],  // muted blue
+    [0.906, 0.769, 0.722],  // blush
+  ];
+
+  for (let i = 0; i < count; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 18;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 2;
+
+    const col = palette[Math.floor(Math.random() * palette.length)];
+    colors[i * 3]     = col[0];
+    colors[i * 3 + 1] = col[1];
+    colors[i * 3 + 2] = col[2];
+
+    sizes[i] = Math.random() * 18 + 4;
+  }
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('size',     new THREE.BufferAttribute(sizes, 1));
+
+  // Circular sprite texture
+  const spriteCanvas = document.createElement('canvas');
+  spriteCanvas.width = spriteCanvas.height = 64;
+  const ctx = spriteCanvas.getContext('2d');
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0,   'rgba(255,255,255,0.9)');
+  grad.addColorStop(0.4, 'rgba(255,255,255,0.4)');
+  grad.addColorStop(1,   'rgba(255,255,255,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const spriteTex = new THREE.CanvasTexture(spriteCanvas);
+
+  const material = new THREE.PointsMaterial({
+    size: 0.12,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.7,
+    map: spriteTex,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+
+  const particles = new THREE.Points(geometry, material);
+  scene.add(particles);
+
+  // Flowing connection lines
+  const lineCount = 40;
+  for (let i = 0; i < lineCount; i++) {
+    const lineGeo = new THREE.BufferGeometry();
+    const start = new THREE.Vector3(
+      (Math.random() - 0.5) * 18,
+      (Math.random() - 0.5) * 10,
+      (Math.random() - 0.5) * 6 - 2
+    );
+    const end = new THREE.Vector3(
+      start.x + (Math.random() - 0.5) * 4,
+      start.y + (Math.random() - 0.5) * 3,
+      start.z
+    );
+    lineGeo.setFromPoints([start, end]);
+    const lineMat = new THREE.LineBasicMaterial({
+      color: 0xc9a84c,
+      transparent: true,
+      opacity: Math.random() * 0.2 + 0.05,
+    });
+    scene.add(new THREE.Line(lineGeo, lineMat));
+  }
+
+  // Gentle background glow spheres
+  const glowGeo = new THREE.SphereGeometry(1.8, 24, 24);
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0xc9a84c,
+    transparent: true,
+    opacity: 0.04,
+    wireframe: false,
+  });
+  const glow1 = new THREE.Mesh(glowGeo, glowMat);
+  glow1.position.set(-3, 1, -4);
+  scene.add(glow1);
+
+  const glow2 = new THREE.Mesh(
+    new THREE.SphereGeometry(2.4, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0x7a9e87, transparent: true, opacity: 0.03 })
+  );
+  glow2.position.set(4, -1, -5);
+  scene.add(glow2);
+
+  // Mouse parallax
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth  - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  // Animation loop
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.003;
+
+    // Gentle drift
+    particles.rotation.y = t * 0.06 + mouseX * 0.08;
+    particles.rotation.x = mouseY * 0.05;
+
+    // Pulse glow
+    glow1.scale.setScalar(1 + 0.05 * Math.sin(t * 1.2));
+    glow2.scale.setScalar(1 + 0.07 * Math.cos(t * 0.8));
+
+    // Float particles
+    const pos = geometry.attributes.position.array;
+    for (let i = 0; i < count; i++) {
+      pos[i * 3 + 1] += Math.sin(t + i * 0.3) * 0.002;
+    }
+    geometry.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+/* ── INTERSECTION OBSERVER FOR JOURNEY STEPS ── */
+const steps = document.querySelectorAll('.journey-step');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.2 });
+
+steps.forEach((step, i) => {
+  step.style.transitionDelay = `${i * 0.15}s`;
+  observer.observe(step);
+});
+
+/* ── FORM SUBMIT ── */
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target;
+  btn.textContent = '✓ Request Sent — We\'ll be in touch shortly';
+  btn.style.background = '#7a9e87';
+  btn.disabled = true;
+}
+
+/* ── SMOOTH ANCHOR SCROLL ── */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
